@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import './App.css'
 import API_BASE_URL from './api'
+import AdminDashboard from './AdminDashboard'
 
 const categoryImages = {
   Technology:
@@ -19,21 +20,18 @@ function App() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
-  // Authentication states
   const [authMode, setAuthMode] = useState('')
   const [authUser, setAuthUser] = useState(null)
   const [authLoading, setAuthLoading] = useState(false)
   const [authError, setAuthError] = useState('')
   const [authMessage, setAuthMessage] = useState('')
 
-  // Booking states
   const [selectedEvent, setSelectedEvent] = useState(null)
   const [ticketCount, setTicketCount] = useState(1)
   const [bookingLoading, setBookingLoading] = useState(false)
   const [bookingError, setBookingError] = useState('')
   const [bookingMessage, setBookingMessage] = useState('')
 
-  // My bookings states
   const [myBookings, setMyBookings] = useState([])
   const [bookingsLoading, setBookingsLoading] = useState(false)
   const [bookingsError, setBookingsError] = useState('')
@@ -47,7 +45,6 @@ function App() {
     password: '',
   })
 
-  // Fetch upcoming events
   const fetchEvents = async () => {
     try {
       const response = await fetch(`${API_BASE_URL}/api/events`)
@@ -58,6 +55,7 @@ function App() {
 
       const data = await response.json()
       setEvents(data)
+      setError('')
     } catch (err) {
       setError(err.message || 'Something went wrong.')
     } finally {
@@ -69,7 +67,6 @@ function App() {
     fetchEvents()
   }, [])
 
-  // Restore logged-in user from saved token
   useEffect(() => {
     const token = localStorage.getItem('access_token')
 
@@ -98,7 +95,6 @@ function App() {
     fetchProfile()
   }, [])
 
-  // Search and category filtering
   const filteredEvents = events.filter((event) => {
     const matchesSearch =
       event.name.toLowerCase().includes(search.toLowerCase()) ||
@@ -125,7 +121,6 @@ function App() {
     })
   }
 
-  // Open login or registration modal
   const openAuth = (mode) => {
     setAuthMode(mode)
     setAuthError('')
@@ -150,7 +145,6 @@ function App() {
     })
   }
 
-  // Handle registration and login
   const handleAuthSubmit = async (e) => {
     e.preventDefault()
     setAuthError('')
@@ -230,7 +224,6 @@ function App() {
     }
   }
 
-  // Logout
   const handleLogout = () => {
     localStorage.removeItem('access_token')
     setAuthUser(null)
@@ -240,7 +233,6 @@ function App() {
     closeAuth()
   }
 
-  // Open booking form
   const handleBookClick = (event) => {
     if (!authUser) {
       openAuth('login')
@@ -253,7 +245,6 @@ function App() {
     setBookingMessage('')
   }
 
-  // Book tickets using backend API
   const handleBooking = async () => {
     if (!selectedEvent) return
 
@@ -326,7 +317,6 @@ function App() {
     }
   }
 
-  // Fetch bookings of logged-in user
   const fetchMyBookings = async () => {
     const token = localStorage.getItem('access_token')
 
@@ -359,7 +349,6 @@ function App() {
     }
   }
 
-  // Open My Bookings section
   const handleShowBookings = () => {
     setShowBookings((previous) => !previous)
     setCancelMessage('')
@@ -369,7 +358,6 @@ function App() {
     }
   }
 
-  // Cancel a booking
   const handleCancelBooking = async (bookingId) => {
     const shouldCancel = window.confirm(
       'Are you sure you want to cancel this booking?'
@@ -428,13 +416,18 @@ function App() {
         <nav>
           <a href="#events">Discover</a>
           <a href="#about">About us</a>
+
           {authUser && (
             <button
-              className="login-btn"
+              className="nav-link"
               onClick={handleShowBookings}
             >
               {showBookings ? 'Hide bookings' : 'My bookings'}
             </button>
+          )}
+
+          {authUser?.role === 'admin' && (
+            <a href="#admin-dashboard">Admin Dashboard</a>
           )}
         </nav>
 
@@ -608,7 +601,6 @@ function App() {
           )}
         </section>
 
-        {/* My Bookings Section */}
         {showBookings && (
           <section className="events-section" id="my-bookings">
             <div className="section-heading">
@@ -672,9 +664,7 @@ function App() {
                                 : 'Event details unavailable'}
                             </p>
 
-                            <p>
-                              Tickets: {booking.tickets}
-                            </p>
+                            <p>Tickets: {booking.tickets}</p>
 
                             <p>
                               Price per ticket: ₹
@@ -730,6 +720,13 @@ function App() {
             )}
           </section>
         )}
+
+        {authUser?.role === 'admin' && (
+          <AdminDashboard
+            events={events}
+            onEventsChange={fetchEvents}
+          />
+        )}
       </main>
 
       <footer id="about">
@@ -742,7 +739,6 @@ function App() {
         <span>© 2026 Eventora. All rights reserved.</span>
       </footer>
 
-      {/* Login and Registration Modal */}
       {authMode && (
         <div
           className="auth-overlay"
@@ -858,7 +854,6 @@ function App() {
         </div>
       )}
 
-      {/* Booking Confirmation Message */}
       {bookingMessage && (
         <div className="booking-notice">
           {bookingMessage}
@@ -868,7 +863,6 @@ function App() {
         </div>
       )}
 
-      {/* Booking Modal */}
       {selectedEvent && (
         <div
           className="auth-overlay"
