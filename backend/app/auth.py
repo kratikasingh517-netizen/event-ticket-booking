@@ -11,6 +11,23 @@ SECRET_KEY = "event-booking-development-secret-key"
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 30
 
+def verify_access_token(token: str):
+    try:
+        payload = jwt.decode(
+            token,
+            SECRET_KEY,
+            algorithms=[ALGORITHM]
+        )
+
+        user_id = payload.get("sub")
+
+        if user_id is None:
+            return None
+
+        return int(user_id)
+
+    except Exception:
+        return None
 
 def hash_password(password: str) -> str:
     salt = secrets.token_hex(16)

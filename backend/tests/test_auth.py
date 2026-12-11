@@ -7,7 +7,7 @@ from sqlalchemy.pool import StaticPool
 
 from app.main import app
 from app.database import Base, get_db
-
+from app.auth import create_access_token, verify_access_token
 
 @pytest.fixture
 def client():
@@ -155,3 +155,15 @@ def test_user_login_wrong_password(client):
     )
 
     assert response.status_code == 401
+def test_verify_valid_access_token():
+    token = create_access_token(user_id=1)
+
+    user_id = verify_access_token(token)
+
+    assert user_id == 1
+
+
+def test_verify_invalid_access_token():
+    user_id = verify_access_token("invalid-token")
+
+    assert user_id is None
