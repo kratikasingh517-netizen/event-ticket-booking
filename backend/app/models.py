@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, DateTime, Float
+from sqlalchemy import Column, Integer, String, DateTime, Float, ForeignKey
 from app.database import Base
 
 
@@ -23,3 +23,14 @@ class Event(Base):
     event_datetime = Column(DateTime, nullable=False)
     ticket_price = Column(Float, nullable=False)
     available_seats = Column(Integer, nullable=False)
+
+class Booking(Base):
+    __tablename__ = "bookings"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    event_id = Column(Integer, ForeignKey("events.id"), nullable=False)
+    tickets = Column(Integer, nullable=False)
+    price_at_booking = Column(Float, nullable=False)
+    booking_datetime = Column(DateTime, nullable=False)
+    status = Column(String(20), default="confirmed", nullable=False)
