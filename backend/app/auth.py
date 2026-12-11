@@ -1,4 +1,4 @@
-
+import os
 import hashlib
 import secrets
 import hmac
@@ -7,7 +7,7 @@ from datetime import datetime, timedelta, timezone
 from jose import jwt
 
 
-SECRET_KEY = "event-booking-development-secret-key"
+SECRET_KEY = os.environ["SECRET_KEY"]
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 30
 
