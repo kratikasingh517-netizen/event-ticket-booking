@@ -105,3 +105,53 @@ def test_short_password_registration(client):
     )
 
     assert response.status_code == 422
+
+def test_user_login_success(client):
+    # First, register a user
+    client.post(
+        "/api/auth/register",
+        json={
+            "name": "Kratika",
+            "email": "kratika@example.com",
+            "password": "SecurePass123"
+        }
+    )
+
+    # Now, login with correct credentials
+    response = client.post(
+        "/api/auth/login",
+        json={
+            "email": "kratika@example.com",
+            "password": "SecurePass123"
+        }
+    )
+
+    assert response.status_code == 200
+
+    data = response.json()
+
+    assert "access_token" in data
+    assert data["token_type"] == "bearer"
+
+
+def test_user_login_wrong_password(client):
+    # First, register a user
+    client.post(
+        "/api/auth/register",
+        json={
+            "name": "Kratika",
+            "email": "kratika@example.com",
+            "password": "SecurePass123"
+        }
+    )
+
+    # Login with incorrect password
+    response = client.post(
+        "/api/auth/login",
+        json={
+            "email": "kratika@example.com",
+            "password": "WrongPassword123"
+        }
+    )
+
+    assert response.status_code == 401
