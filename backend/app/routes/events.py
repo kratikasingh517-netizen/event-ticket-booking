@@ -147,3 +147,40 @@ def delete_event(
     db.commit()
 
     return None
+
+from pydantic import BaseModel, Field
+
+
+class AddSeatsRequest(BaseModel):
+    seats: int = Field(gt=0)
+
+
+@router.post("/{event_id}/add-seats", response_model=EventResponse)
+def add_seats(
+    event_id: int,
+    seat_data: AddSeatsRequest,
+    db: Session = Depends(get_db),
+    current_user=Depends(get_current_user)
+):
+    if current_user.role != "admin":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only admins can add seats"
+        )
+
+    event = db.query(Event).filter(
+        Event.id == event_id
+    ).first()
+
+    if event is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Event not found"
+        )
+
+    event.available_seats += seat_data.seats
+
+    db.commit()
+    db.refresh(event)
+
+    return event

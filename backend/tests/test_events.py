@@ -452,3 +452,65 @@ def test_normal_user_cannot_delete_event(api_client):
 
     assert response.status_code == 403
     assert response.json()["detail"] == "Only admins can delete events"
+def test_admin_can_add_seats_to_event(api_client):
+    event_data = {
+        "event_code": "EVT112",
+        "name": "Python Workshop",
+        "venue": "Agra",
+        "category": "Technology",
+        "event_datetime": "2027-10-15T18:00:00",
+        "ticket_price": 500,
+        "available_seats": 100
+    }
+
+    create_response = api_client.post(
+        "/api/events",
+        json=event_data
+    )
+
+    event_id = create_response.json()["id"]
+
+    response = api_client.post(
+        f"/api/events/{event_id}/add-seats",
+        json={"seats": 50}
+    )
+
+    assert response.status_code == 200
+    assert response.json()["available_seats"] == 150
+
+def test_normal_user_cannot_add_seats(api_client):
+    event_data = {
+        "event_code": "EVT113",
+        "name": "Java Workshop",
+        "venue": "Agra",
+        "category": "Technology",
+        "event_datetime": "2027-11-15T18:00:00",
+        "ticket_price": 500,
+        "available_seats": 100
+    }
+
+    create_response = api_client.post(
+        "/api/events",
+        json=event_data
+    )
+
+    event_id = create_response.json()["id"]
+
+    def override_normal_user():
+        return User(
+            id=2,
+            name="Normal User",
+            email="user@example.com",
+            password_hash="test-hash",
+            role="user"
+        )
+
+    app.dependency_overrides[get_current_user] = override_normal_user
+
+    response = api_client.post(
+        f"/api/events/{event_id}/add-seats",
+        json={"seats": 50}
+    )
+
+    assert response.status_code == 403
+    assert response.json()["detail"] == "Only admins can add seats"
