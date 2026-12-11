@@ -8,6 +8,7 @@ from sqlalchemy.pool import StaticPool
 from app.main import app
 from app.database import Base, get_db
 from app.auth import create_access_token, verify_access_token
+from app.dependencies import get_current_user
 
 @pytest.fixture
 def client():
@@ -163,7 +164,66 @@ def test_verify_valid_access_token():
     assert user_id == 1
 
 
+
+def test_verify_valid_access_token():
+    token = create_access_token(user_id=1)
+
+    user_id = verify_access_token(token)
+
+    assert user_id == 1
+
+
 def test_verify_invalid_access_token():
     user_id = verify_access_token("invalid-token")
 
     assert user_id is None
+
+
+
+def test_get_current_user_with_valid_token(client):
+    # Register user
+    client.post(
+        "/api/auth/register",
+        json={
+            "name": "Test User",
+            "email": "currentuser@example.com",
+            "password": "password123"
+        }
+    )
+
+    # Login user
+    login_response = client.post(
+        "/api/auth/login",
+        json={
+            "email": "currentuser@example.com",
+            "password": "password123"
+        }
+    )
+
+    token = login_response.json()["access_token"]
+
+    # Access protected profile endpoint
+    response = client.get(
+        "/api/auth/me",
+        headers={"Authorization": f"Bearer {token}"}
+    )
+
+    assert response.status_code == 200
+    assert response.json()["name"] == "Test User"
+    assert response.json()["email"] == "currentuser@example.com"
+
+
+def test_get_current_user_without_token(client):
+    response = client.get("/api/auth/me")
+
+    assert response.status_code == 401
+    assert response.json()["detail"] == "Not authenticated"
+
+def test_get_current_user_with_invalid_token(client):
+    response = client.get(
+        "/api/auth/me",
+        headers={"Authorization": "Bearer invalid-token"}
+    )
+
+    assert response.status_code == 401
+    assert response.json()["detail"] == "Invalid or expired token"
