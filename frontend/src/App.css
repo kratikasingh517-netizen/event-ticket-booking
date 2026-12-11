@@ -423,3 +423,151 @@ footer p, footer > span {
     flex-direction: column;
   }
 }
+
+/* Authentication Modal */
+
+.auth-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(15, 12, 25, 0.58);
+  backdrop-filter: blur(5px);
+}
+
+.auth-modal {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  padding: 42px;
+  background: #ffffff;
+  border-radius: 18px;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.2);
+  animation: modalAppear 0.25s ease;
+}
+
+@keyframes modalAppear {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.auth-close {
+  position: absolute;
+  top: 15px;
+  right: 18px;
+  border: none;
+  background: transparent;
+  color: #777;
+  font-size: 28px;
+  cursor: pointer;
+}
+
+.auth-modal h2 {
+  margin: 12px 0;
+  color: #171321;
+  font-size: 30px;
+  font-weight: 700;
+}
+
+.auth-modal > p {
+  margin-bottom: 25px;
+  color: #77717f;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.auth-modal form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.auth-modal form input {
+  width: 100%;
+  padding: 14px 15px;
+  border: 1px solid #e5e1eb;
+  border-radius: 9px;
+  outline: none;
+  background: #ffffff;
+  color: #171321;
+  font-size: 14px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.auth-modal form input:focus {
+  border-color: #6755d8;
+  box-shadow: 0 0 0 3px rgba(103, 85, 216, 0.1);
+}
+
+.auth-submit {
+  width: 100%;
+  padding: 14px;
+  margin-top: 5px;
+  border: none;
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+.auth-submit:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.auth-switch {
+  margin-top: 23px;
+  color: #77717f;
+  font-size: 13px;
+  text-align: center;
+}
+
+.auth-switch button {
+  border: none;
+  background: none;
+  color: #6755d8;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.auth-error,
+.auth-message {
+  margin-bottom: 16px;
+  padding: 11px 13px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.auth-error {
+  background: #fff0f0;
+  color: #c03939;
+}
+
+.auth-message {
+  background: #effaf2;
+  color: #247a3d;
+}
+
+.welcome-user {
+  color: #393345;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+@media (max-width: 480px) {
+  .auth-modal {
+    padding: 32px 22px;
+  }
+
+  .auth-modal h2 {
+    font-size: 25px;
+  }
+}
